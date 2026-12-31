@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClientOS Fotografi — Widget</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1f2430;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a303c;
+      --accent: #c0b266;
+      --accent-soft: rgba(212, 175, 55, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --radius: 14px;
+    }
+    [data-theme="light"] {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --card-2: #f1f3f5;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #c2b485;
+      --accent-soft: rgba(184, 134, 11, 0.12);
+      --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 12px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* HEADER */
+    .header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 56px 14px 18px;
+      box-shadow: var(--shadow);
+      min-height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 100%;
+    }
+
+    .logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--card-2);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .logo-wrap.pressing {
+      transform: scale(0.92);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-wrap svg {
+      width: 22px;
+      height: 22px;
+      color: var(--accent);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.1rem, 2.6vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    /* RIGA UNICA CLIENTE */
+    .client-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      flex-wrap: nowrap;
+    }
+
+    .client-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .client-select {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .client-select:focus {
+      border-color: var(--accent);
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    /* BARRA 8 STATI */
+    .status-track {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .status-pill {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.15;
+    }
+
+    .status-pill .step-num {
+      font-size: 0.65rem;
+      opacity: 0.75;
+    }
+
+    .status-pill.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--ok);
+    }
+
+    .status-pill.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #111;
+      transform: translateY(-1px);
+    }
+
+    .status-note {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border-left: 3px solid var(--accent);
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* GRIGLIA INFERIORE */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 12px;
+    }
+
+    /* FORM & CALCOLATORE */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #111;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .tranches-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tranche-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 34px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tranche-row input {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 0.85rem;
+      min-width: 0;
+    }
+
+    .del-btn {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--danger);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-val.ok { color: var(--ok); }
+    .stat-val.warn { color: var(--warn); }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* COUNTDOWN */
+    .countdown-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .cd-display {
+      text-align: center;
+      padding: 16px 10px;
+      background: var(--card-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .cd-days {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .cd-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .meta-line strong {
+      color: var(--text);
+    }
+
+    /* MODAL NUOVO CLIENTE */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 820px) {
+      .status-track {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+      .header {
+        padding: 12px 52px 12px 12px;
+      }
+      .client-label {
+        display: none;
+      }
+      .status-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .fields {
+        grid-template-columns: 1fr;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .tranche-row {
+        grid-template-columns: 1fr 90px 32px;
+      }
+    }
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-wrap" id="logoBtn" title="Tieni premuto per caricare il tuo logo">
+          <svg id="defaultLogoSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <h1 class="title">ClientOS Fotografi</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" aria-label="Cambia tema chiaro/scuro" title="Cambia tema">
+        <span id="themeIcon">☀️</span>
+      </button>
+      <input type="file" id="logoInput" accept="image/*" hidden />
+    </header>
+    <!-- RIGA UNICA SELEZIONE CLIENTE -->
+    <div class="client-bar">
+      <span class="client-label">Cliente</span>
+      <select class="client-select" id="clientSelect" aria-label="Seleziona cliente"></select>
+      <button class="icon-btn primary" id="addClientBtn" title="Aggiungi nuovo cliente">+ Nuovo</button>
+    </div>
+
+    <!-- BARRA 8 STATI -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Avanzamento Progetto (8 Stati)</h2>
+        <span class="badge" id="currentServiceBadge">Matrimonio</span>
+      </div>
+      <div class="status-track" id="statusTrack"></div>
+      <div class="status-note" id="statusNote"></div>
+    </section>
+
+    <!-- CALCOLATORE + COUNTDOWN -->
+    <div class="grid-2">
+      <!-- CALCOLATORE RAPIDO -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Calcolatore Acconto & Saldo</h2>
+          <div class="mode-switch" role="tablist">
+            <button class="mode-btn active" id="modePercentBtn" type="button">% Predefinito</button>
+            <button class="mode-btn" id="modeTrancheBtn" type="button">Tranche (€)</button>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="totalInput">Importo Totale (€)</label>
+            <input type="number" id="totalInput" min="0" step="10" placeholder="Es. 3800" />
+          </div>
+          <div class="field" id="percentField">
+            <label for="percentInput">Acconto Predefinito (%)</label>
+            <input type="number" id="percentInput" min="0" max="100" step="5" value="40" />
+          </div>
+        </div>
+
+        <div id="tranchesArea" style="display: none;">
+          <div class="tranches-list" id="tranchesList"></div>
+          <button class="icon-btn" id="addTrancheBtn" type="button" style="width: 100%;">+ Aggiungi tranche di pagamento</button>
+        </div>
+
+        <div class="progress-bar" aria-label="Avanzamento pagamenti">
+          <div class="progress-fill" id="payProgress"></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label" id="paidLabel">Acconto / Versato</div>
+            <div class="stat-val ok" id="paidVal">€ 0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Saldo Residuo</div>
+            <div class="stat-val warn" id="balanceVal">€ 0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Copertura</div>
+            <div class="stat-val" id="coverageVal">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COUNTDOWN SHOOTING -->
+      <section class="card">
+        <div class="countdown-box">
+          <div class="card-head" style="margin-bottom: 0;">
+            <h2 class="card-title">Countdown Shooting</h2>
+          </div>
+
+          <div class="field">
+            <label for="dateInput">Data Shooting</label>
+            <input type="date" id="dateInput" />
+          </div>
+
+          <div class="cd-display">
+            <div class="cd-days" id="cdDays">—</div>
+            <div class="cd-sub" id="cdSub">Seleziona una data</div>
+          </div>
+
+          <div class="meta-line">
+            <span>Stato attuale</span>
+            <strong id="cdStatusText">—</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+</div>
+  <!-- MODAL NUOVO CLIENTE -->
+<div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3>Aggiungi nuovo cliente</h3>
+      <div class="field" style="margin-bottom: 10px;">
+        <label for="newName">Nome Cliente / Progetto</label>
+        <input type="text" id="newName" placeholder="Es. Luca & Sara - Matrimonio" />
+      </div>
+      <div class="fields" style="margin-bottom: 0;">
+        <div class="field">
+          <label for="newService">Tipologia</label>
+          <input type="text" id="newService" value="Matrimonio" />
+        </div>
+        <div class="field">
+          <label for="newTotal">Totale (€)</label>
+          <input type="number" id="newTotal" value="1500" min="0" step="10" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="icon-btn" id="cancelModalBtn" type="button">Annulla</button>
+        <button class="icon-btn primary" id="saveClientBtn" type="button">Salva</button>
+      </div>
+    </div>
+  </div>
+<div class="toast" id="toast"></div>
+<script>
+    const STATES = [
+      { id: 0, name: "Lead", desc: "Primo contatto e verifica disponibilità data." },
+      { id: 1, name: "Preventivo Inviato", desc: "Proposta economica e condizioni inviate al cliente." },
+      { id: 2, name: "Confermato / Acconto", desc: "Contratto firmato e data bloccata con acconto." },
+      { id: 3, name: "Shooting Fatto", desc: "Riprese completate e doppio backup 3-2-1 verificato." },
+      { id: 4, name: "Selezione", desc: "Provini condivisi in attesa della scelta finale." },
+      { id: 5, name: "Editing", desc: "Post-produzione, color grading e ritocco fine in corso." },
+      { id: 6, name: "In attesa Saldo", desc: "Lavoro pronto: saldo richiesto prima dello sblocco HD." },
+      { id: 7, name: "Consegnato", desc: "Galleria ad alta risoluzione consegnata e progetto archiviato." }
+    ];
+
+    const DEFAULT_CLIENTS = [
+      {
+        id: "c1",
+        name: "Sofia & Marco - Matrimonio in Masseria",
+        service: "Matrimonio",
+        status: 5,
+        date: "2027-06-19",
+        total: 3800,
+        mode: "percent",
+        percent: 40,
+        tranches: [
+          { label: "Acconto conferma", amount: 1520 }
+        ]
+      },
+      {
+        id: "c2",
+        name: "Elena Conti - Ritratto Editoriale",
+        service: "Ritratto",
+        status: 6,
+        date: "2027-02-14",
+        total: 650,
+        mode: "percent",
+        percent: 40,
+        tranches: [
+          { label: "Acconto prenotazione", amount: 260 }
+        ]
+      },
+      {
+        id: "c3",
+        name: "Bottega Puglia - Catalogo E-commerce",
+        service: "Commerciale / E-commerce",
+        status: 7,
+        date: "2027-01-22",
+        total: 1450,
+        mode: "tranche",
+        percent: 40,
+        tranches: [
+          { label: "Acconto iniziale", amount: 600 },
+          { label: "Saldo consegna", amount: 850 }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "clientos_fotografi_data_v1";
+    const THEME_KEY = "clientos_fotografi_theme_v1";
+    const LOGO_KEY = "clientos_fotografi_logo_v1";
+
+    let clients = loadClients();
+    let activeId = clients[0]?.id || "";
+
+    const el = {
+      themeToggle: document.getElementById("themeToggle"),
+      themeIcon: document.getElementById("themeIcon"),
+      logoBtn: document.getElementById("logoBtn"),
+      logoInput: document.getElementById("logoInput"),
+      clientSelect: document.getElementById("clientSelect"),
+      addClientBtn: document.getElementById("addClientBtn"),
+      currentServiceBadge: document.getElementById("currentServiceBadge"),
+      statusTrack: document.getElementById("statusTrack"),
+      statusNote: document.getElementById("statusNote"),
+      modePercentBtn: document.getElementById("modePercentBtn"),
+      modeTrancheBtn: document.getElementById("modeTrancheBtn"),
+      totalInput: document.getElementById("totalInput"),
+      percentField: document.getElementById("percentField"),
+      percentInput: document.getElementById("percentInput"),
+      tranchesArea: document.getElementById("tranchesArea"),
+      tranchesList: document.getElementById("tranchesList"),
+      addTrancheBtn: document.getElementById("addTrancheBtn"),
+      payProgress: document.getElementById("payProgress"),
+      paidLabel: document.getElementById("paidLabel"),
+      paidVal: document.getElementById("paidVal"),
+      balanceVal: document.getElementById("balanceVal"),
+      coverageVal: document.getElementById("coverageVal"),
+      dateInput: document.getElementById("dateInput"),
+      cdDays: document.getElementById("cdDays"),
+      cdSub: document.getElementById("cdSub"),
+      cdStatusText: document.getElementById("cdStatusText"),
+      modalBackdrop: document.getElementById("modalBackdrop"),
+      newName: document.getElementById("newName"),
+      newService: document.getElementById("newService"),
+      newTotal: document.getElementById("newTotal"),
+      cancelModalBtn: document.getElementById("cancelModalBtn"),
+      saveClientBtn: document.getElementById("saveClientBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    function loadClients() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch {}
+      return structuredClone(DEFAULT_CLIENTS);
+    }
+
+    function saveClients() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+      } catch {}
+    }
+
+    function getActive() {
+      return clients.find(c => c.id === activeId) || clients[0];
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2200);
+    }
+
+    function formatEuro(n) {
+      return "€ " + Math.round(Number(n) || 0).toLocaleString("it-IT");
+    }
+
+    /* TEMA CHIARO / SCURO */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      el.themeIcon.textContent = theme === "light" ? "🌙" : "☀️";
+      try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    el.themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    /* LOGO PERSONALIZZABILE CON LONG-PRESS */
+    function applySavedLogo() {
+      try {
+        const dataUrl = localStorage.getItem(LOGO_KEY);
+        if (dataUrl) {
+          el.logoBtn.innerHTML = `<img src="${dataUrl}" alt="Logo studio" />`;
+        }
+      } catch {}
+    }
+    applySavedLogo();
+
+    let pressTimer = null;
+    function startPress() {
+      el.logoBtn.classList.add("pressing");
+      pressTimer = setTimeout(() => {
+        el.logoBtn.classList.remove("pressing");
+        el.logoInput.click();
+      }, 600);
+    }
+    function cancelPress() {
+      el.logoBtn.classList.remove("pressing");
+      clearTimeout(pressTimer);
+    }
+
+    el.logoBtn.addEventListener("pointerdown", startPress);
+    el.logoBtn.addEventListener("pointerup", cancelPress);
+    el.logoBtn.addEventListener("pointerleave", cancelPress);
+    el.logoBtn.addEventListener("pointercancel", cancelPress);
+    el.logoBtn.addEventListener("contextmenu", e => e.preventDefault());
+
+    el.logoInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(LOGO_KEY, reader.result);
+        } catch {}
+        el.logoBtn.innerHTML = `<img src="${reader.result}" alt="Logo studio" />`;
+        showToast("Logo aggiornato!");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* RENDER CLIENT SELECT */
+    function renderSelect() {
+      el.clientSelect.innerHTML = "";
+      clients.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        if (c.id === activeId) opt.selected = true;
+        el.clientSelect.appendChild(opt);
+      });
+    }
+
+    el.clientSelect.addEventListener("change", () => {
+      activeId = el.clientSelect.value;
+      renderAll();
+    });
+
+    /* RENDER 8 STATI */
+    function renderStatus() {
+      const c = getActive();
+      el.statusTrack.innerHTML = "";
+      STATES.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "status-pill";
+        if (s.id < c.status) btn.classList.add("done");
+        if (s.id === c.status) btn.classList.add("active");
+        btn.innerHTML = `<span class="step-num">${s.id + 1}/8</span><span>${s.name}</span>`;
+        btn.addEventListener("click", () => {
+          c.status = s.id;
+          saveClients();
+          renderStatus();
+          el.cdStatusText.textContent = s.name;
+        });
+        el.statusTrack.appendChild(btn);
+      });
+
+      const current = STATES[c.status] || STATES[0];
+      el.statusNote.innerHTML = `<strong>${current.name}:</strong> ${current.desc}`;
+      el.cdStatusText.textContent = current.name;
+      el.currentServiceBadge.textContent = c.service || "Servizio";
+    }
+
+    /* RENDER CALCOLATORE */
+    function renderCalc() {
+      const c = getActive();
+      el.totalInput.value = c.total ?? 0;
+      el.percentInput.value = c.percent ?? 40;
+
+      const isPercent = (c.mode || "percent") === "percent";
+      el.modePercentBtn.classList.toggle("active", isPercent);
+      el.modeTrancheBtn.classList.toggle("active", !isPercent);
+      el.percentField.style.display = isPercent ? "flex" : "none";
+      el.tranchesArea.style.display = isPercent ? "none" : "block";
+
+      const total = Math.max(0, Number(c.total) || 0);
+      let paid = 0;
+
+      if (isPercent) {
+        const pct = Math.min(100, Math.max(0, Number(c.percent) || 0));
+        paid = total * (pct / 100);
+        el.paidLabel.textContent = `Acconto (${pct}%)`;
+      } else {
+        if (!Array.isArray(c.tranches)) c.tranches = [];
+        el.tranchesList.innerHTML = "";
+        c.tranches.forEach((t, idx) => {
+          const row = document.createElement("div");
+          row.className = "tranche-row";
+
+          const nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.value = t.label || "";
+          nameIn.placeholder = `Tranche ${idx + 1}`;
+          nameIn.addEventListener("input", () => {
+            t.label = nameIn.value;
+            saveClients();
+          });
+
+          const amtIn = document.createElement("input");
+          amtIn.type = "number";
+          amtIn.min = "0";
+          amtIn.step = "10";
+          amtIn.value = t.amount ?? 0;
+          amtIn.placeholder = "€";
+          amtIn.addEventListener("input", () => {
+            t.amount = Number(amtIn.value) || 0;
+            saveClients();
+            updateTotalsOnly();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-btn";
+          delBtn.textContent = "×";
+          delBtn.title = "Rimuovi tranche";
+          delBtn.addEventListener("click", () => {
+            c.tranches.splice(idx, 1);
+            saveClients();
+            renderCalc();
+          });
+
+          row.append(nameIn, amtIn, delBtn);
+          el.tranchesList.appendChild(row);
+        });
+        paid = c.tranches.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+        el.paidLabel.textContent = "Totale Versato";
+      }
+
+      const balance = Math.max(0, total - paid);
+      const coverage = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+      el.paidVal.textContent = formatEuro(paid);
+      el.balanceVal.textContent = formatEuro(balance);
+      el.coverageVal.textContent = `${coverage}%`;
+      el.payProgress.style.width = `${coverage}%`;
+    }
+
+    function updateTotalsOnly() {
+      const c = getActive();
+      const total = Math.max(0, Number(c.total) || 0);
+      const paid = (c.mode || "percent") === "percent"
+        ? total * (Math.min(100, Math.max(0, Number(c.percent) || 0)) / 100)
+        : (c.tranches || []).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const balance = Math.max(0, total - paid);
+      const coverage = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+      el.paidVal.textContent = formatEuro(paid);
+      el.balanceVal.textContent = formatEuro(balance);
+      el.coverageVal.textContent = `${coverage}%`;
+      el.payProgress.style.width = `${coverage}%`;
+    }
+
+    el.modePercentBtn.addEventListener("click", () => {
+      getActive().mode = "percent";
+      saveClients();
+      renderCalc();
+    });
+
+    el.modeTrancheBtn.addEventListener("click", () => {
+      getActive().mode = "tranche";
+      saveClients();
+      renderCalc();
+    });
+
+    el.totalInput.addEventListener("input", () => {
+      getActive().total = Number(el.totalInput.value) || 0;
+      saveClients();
+      updateTotalsOnly();
+    });
+
+    el.percentInput.addEventListener("input", () => {
+      getActive().percent = Number(el.percentInput.value) || 0;
+      saveClients();
+      el.paidLabel.textContent = `Acconto (${Math.min(100, Math.max(0, getActive().percent))}%)`;
+      updateTotalsOnly();
+    });
+
+    el.addTrancheBtn.addEventListener("click", () => {
+      const c = getActive();
+      if (!Array.isArray(c.tranches)) c.tranches = [];
+      c.tranches.push({ label: `Tranche ${c.tranches.length + 1}`, amount: 0 });
+      saveClients();
+      renderCalc();
+    });
+
+    /* COUNTDOWN */
+    function renderCountdown() {
+      const c = getActive();
+      el.dateInput.value = c.date || "";
+      if (!c.date) {
+        el.cdDays.textContent = "—";
+        el.cdSub.textContent = "Imposta data shooting";
+        return;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(c.date + "T00:00:00");
+      const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+      if (diff > 1) {
+        el.cdDays.textContent = `-${diff}gg`;
+        el.cdSub.textContent = `Mancano ${diff} giorni allo shooting`;
+      } else if (diff === 1) {
+        el.cdDays.textContent = "Domani";
+        el.cdSub.textContent = "Controlla la checklist Pre-Shooting";
+      } else if (diff === 0) {
+        el.cdDays.textContent = "Oggi";
+        el.cdSub.textContent = "Buon lavoro sul set!";
+      } else {
+        el.cdDays.textContent = `+${Math.abs(diff)}gg`;
+        el.cdSub.textContent = `Shooting svolto ${Math.abs(diff)} giorni fa`;
+      }
+    }
+
+    el.dateInput.addEventListener("input", () => {
+      getActive().date = el.dateInput.value;
+      saveClients();
+      renderCountdown();
+    });
+
+    /* MODAL NUOVO CLIENTE */
+    el.addClientBtn.addEventListener("click", () => {
+      el.newName.value = "";
+      el.newService.value = "Matrimonio";
+      el.newTotal.value = "1500";
+      el.modalBackdrop.classList.add("open");
+      setTimeout(() => el.newName.focus(), 50);
+    });
+
+    el.cancelModalBtn.addEventListener("click", () => {
+      el.modalBackdrop.classList.remove("open");
+    });
+
+    el.saveClientBtn.addEventListener("click", () => {
+      const name = el.newName.value.trim();
+      if (!name) return;
+      const newClient = {
+        id: "c_" + Date.now(),
+        name,
+        service: el.newService.value.trim() || "Servizio",
+        status: 0,
+        date: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+        total: Number(el.newTotal.value) || 0,
+        mode: "percent",
+        percent: 40,
+        tranches: []
+      };
+      clients.push(newClient);
+      activeId = newClient.id;
+      saveClients();
+      el.modalBackdrop.classList.remove("open");
+      renderAll();
+      showToast("Cliente aggiunto!");
+    });
+
+    el.modalBackdrop.addEventListener("click", e => {
+      if (e.target === el.modalBackdrop) el.modalBackdrop.classList.remove("open");
+    });
+
+    function renderAll() {
+      renderSelect();
+      renderStatus();
+      renderCalc();
+      renderCountdown();
+    }
+
+    renderAll();
+</script>
+</body>
+</html>
